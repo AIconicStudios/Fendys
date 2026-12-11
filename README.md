@@ -19,6 +19,16 @@ An online shop for **Fendy's Lux** (perfumes & skin care), with:
 
 ---
 
+## Before you start: tips so you don't get stuck
+
+- **Which branch?** If the code isn't on `main` yet, merge it into `main` on GitHub first (open a Pull Request, then click Merge). Then tell Netlify to use `main`.
+- **Save your edits on GitHub.** Netlify builds the site from GitHub, so a change made only on your computer won't show up. When you edit `js/config.js` (step 1.6), edit it directly on github.com (open the file → pencil icon → *Commit changes*) or push it. Netlify updates the site about a minute later.
+- **What can be public and what can't:**
+  - ✅ OK in `js/config.js` / GitHub: the Supabase **Project URL** and the **anon / publishable** key.
+  - ❌ NEVER in GitHub: the Paystack **secret key** (`sk_...`) and the Supabase **service_role / secret** key. The Paystack secret key goes only in Supabase → Edge Functions → **Secrets**.
+- **Buttons renamed?** Supabase and Paystack sometimes rename menus. If a name here doesn't match exactly, look for the closest one. The steps stay the same.
+- **Stuck?** Open a new chat with Claude, point it at this README and the step you're on.
+
 ## Setup (about 30 minutes, one time)
 
 ### 1. Supabase (database + photos + login)
