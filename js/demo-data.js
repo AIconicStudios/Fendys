@@ -45,5 +45,5 @@ export const DEMO_SETTINGS = {
   delivery_fee: 40,
   delivery_note: 'Nationwide delivery. We will contact you on WhatsApp to confirm.',
   pickup_note: 'Pick up at Oyibi, Accra. We will WhatsApp you when your order is ready.',
-  announcement: 'Nationwide delivery ✦ Pickup at Oyibi ✦ 100% authentic',
+  announcement: 'Nationwide delivery · Pickup at Oyibi',
 };

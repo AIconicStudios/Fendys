@@ -88,7 +88,7 @@ create table if not exists public.settings (
   delivery_fee  numeric(10,2) not null default 0 check (delivery_fee >= 0),
   delivery_note text default 'Nationwide delivery. We will contact you on WhatsApp to confirm.',
   pickup_note   text default 'Pick up at Oyibi, Accra. We will WhatsApp you when your order is ready.',
-  announcement  text default 'Nationwide delivery ✦ Pickup at Oyibi ✦ 100% authentic',
+  announcement  text default 'Nationwide delivery · Pickup at Oyibi',
   updated_at    timestamptz not null default now()
 );
 insert into public.settings (id) values (1) on conflict (id) do nothing;

@@ -72,13 +72,14 @@ export const icon = {
 };
 
 // ------------------------------------------------- product image fallback
+// Refined "packshot" illustrations used until real photos are uploaded.
 const TONES = [
-  ['#7a2e0e', '#c7782f'], // amber
-  ['#3a1d1d', '#8a3b3b'], // oud
-  ['#1f1f24', '#5a5a66'], // smoke
-  ['#b2475f', '#f0b6c2'], // rose
-  ['#9b7a2f', '#e6cf8b'], // gold
-  ['#4a6a5a', '#a9c9b6'], // green
+  ['#a88452', '#f1e3c6'], // champagne
+  ['#9c6b74', '#f0d9d8'], // rose
+  ['#2f2c2c', '#8f8984'], // smoke
+  ['#8a4f22', '#e3b37e'], // amber
+  ['#4b2328', '#a16469'], // oud
+  ['#56705f', '#cfdccf'], // jade
 ];
 
 function hash(s) {
@@ -87,37 +88,48 @@ function hash(s) {
   return Math.abs(h);
 }
 
-/** Elegant illustrated placeholder for products without photos. */
 export function placeholderSVG(product) {
-  const [dark, light] = TONES[hash(product.name) % TONES.length];
-  const id = `g${hash(product.id || product.name)}`;
+  const [dark, light] = TONES[hash(`${product.name}${product.category}`) % TONES.length];
+  const k = `g${hash((product.id || '') + product.name)}`;
   const cat = `${product.category || ''} ${product.name || ''}`.toLowerCase();
+  const label = (x, y, w, h, size = 12) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fffdf8" opacity=".94"/>
+    <rect x="${x + 2.5}" y="${y + 2.5}" width="${w - 5}" height="${h - 5}" fill="none" stroke="#b8975a" stroke-width=".5"/>
+    <text x="${x + w / 2}" y="${y + h / 2 + size * 0.36}" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-size="${size}" fill="#7d6236">FL</text>`;
   let shape;
-  if (/skin|body|cream|butter|serum|lotion|oil|soap|care/.test(cat)) {
-    if (/serum|oil/.test(cat)) {
-      shape = `<rect x="84" y="62" width="32" height="26" rx="4" fill="#222"/><rect x="92" y="40" width="16" height="24" rx="6" fill="#111"/>
-        <rect x="70" y="86" width="60" height="96" rx="12" fill="url(#${id})"/><rect x="78" y="118" width="44" height="34" rx="3" fill="#fff" opacity=".85"/>`;
-    } else {
-      shape = `<rect x="56" y="92" width="88" height="22" rx="6" fill="#f3efe9" stroke="#ddd"/>
-        <rect x="52" y="112" width="96" height="66" rx="14" fill="url(#${id})"/><rect x="72" y="132" width="56" height="24" rx="3" fill="#fff" opacity=".85"/>`;
-    }
+  if (/serum|oil|drop/.test(cat)) {
+    shape = `<rect x="91" y="58" width="18" height="30" rx="9" fill="#1d1a1a"/><rect x="86" y="84" width="28" height="18" rx="2" fill="url(#m${k})"/>
+      <rect x="70" y="100" width="60" height="100" rx="8" fill="url(#b${k})"/><rect x="76" y="108" width="4" height="84" rx="2" fill="#fff" opacity=".28"/>
+      ${label(80, 132, 40, 30, 11)}`;
+  } else if (/skin|body|cream|butter|lotion|soap|care/.test(cat)) {
+    shape = `<rect x="58" y="120" width="84" height="20" rx="3" fill="url(#m${k})"/>
+      <rect x="54" y="138" width="92" height="62" rx="10" fill="url(#b${k})"/><rect x="60" y="144" width="4" height="48" rx="2" fill="#fff" opacity=".28"/>
+      ${label(78, 152, 44, 32, 12)}`;
   } else if (/gift|set/.test(cat)) {
-    shape = `<rect x="44" y="96" width="112" height="84" rx="6" fill="url(#${id})"/><rect x="94" y="96" width="12" height="84" fill="#fff" opacity=".8"/>
-      <rect x="40" y="84" width="120" height="18" rx="4" fill="${dark}"/><rect x="94" y="84" width="12" height="18" fill="#fff" opacity=".8"/>
-      <path d="M100 84c-10-18-30-16-26-4 3 7 18 5 26 4zm0 0c10-18 30-16 26-4-3 7-18 5-26 4z" fill="#fff" opacity=".9"/>`;
+    shape = `<rect x="46" y="110" width="108" height="90" rx="2" fill="url(#b${k})"/>
+      <rect x="42" y="100" width="116" height="18" rx="1.5" fill="${dark}"/>
+      <rect x="96" y="100" width="8" height="100" fill="url(#m${k})"/>
+      <path d="M100 100c-8-16-28-18-26-6 2 7 17 6 26 6zm0 0c8-16 28-18 26-6-2 7-17 6-26 6z" fill="none" stroke="url(#m${k})" stroke-width="3"/>
+      ${label(74, 146, 52, 26, 11)}`;
   } else if (/incense|bakhoor|bukhoor/.test(cat)) {
-    shape = `<path d="M60 120h80l-8 56H68z" fill="url(#${id})"/><rect x="56" y="112" width="88" height="12" rx="4" fill="${dark}"/>
-      <path d="M100 108c-8-14 8-18 0-32m10 32c-8-14 8-18 0-32" stroke="#999" stroke-width="2" fill="none" opacity=".6"/>`;
+    shape = `<path d="M62 140h76l-10 60H72z" fill="url(#b${k})"/><rect x="58" y="132" width="84" height="10" rx="1.5" fill="url(#m${k})"/>
+      <path d="M96 126c-6-12 6-16 0-30m10 30c-6-12 6-16 0-30" stroke="${dark}" stroke-width="1" fill="none" opacity=".35"/>
+      ${label(84, 158, 32, 22, 10)}`;
   } else {
-    shape = `<rect x="88" y="34" width="24" height="26" rx="3" fill="#c9a24a"/><rect x="92" y="58" width="16" height="12" fill="#b38d36"/>
-      <rect x="62" y="68" width="76" height="112" rx="14" fill="url(#${id})"/>
-      <rect x="62" y="68" width="76" height="112" rx="14" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
-      <rect x="74" y="80" width="10" height="84" rx="5" fill="#fff" opacity=".22"/>
-      <rect x="80" y="116" width="40" height="22" rx="2" fill="#fff" opacity=".85"/>`;
+    shape = `<rect x="84" y="50" width="32" height="32" rx="2" fill="url(#m${k})"/><rect x="91" y="80" width="18" height="10" fill="#cdb27a"/>
+      <rect x="58" y="88" width="84" height="112" rx="9" fill="url(#b${k})"/>
+      <rect x="61" y="91" width="78" height="106" rx="7" fill="none" stroke="#fff" stroke-opacity=".3"/>
+      <rect x="66" y="98" width="5" height="92" rx="2.5" fill="#fff" opacity=".3"/>
+      ${label(78, 128, 44, 34, 13)}`;
   }
-  return `<svg class="ph" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(product.name)}">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
-    <rect width="200" height="200" fill="#f7f3ee"/><ellipse cx="100" cy="184" rx="58" ry="6" fill="#000" opacity=".07"/>${shape}</svg>`;
+  return `<svg class="ph" viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(product.name)}">
+    <defs>
+      <radialGradient id="bg${k}" cx=".5" cy=".42" r=".75"><stop offset="0" stop-color="#fffdf9"/><stop offset="1" stop-color="#ede4d9"/></radialGradient>
+      <linearGradient id="b${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${light}"/><stop offset=".55" stop-color="${dark}" stop-opacity=".92"/><stop offset="1" stop-color="${dark}"/></linearGradient>
+      <linearGradient id="m${k}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9c7c45"/><stop offset=".35" stop-color="#ecd9a8"/><stop offset=".6" stop-color="#b08f55"/><stop offset="1" stop-color="#e6d2a0"/></linearGradient>
+    </defs>
+    <rect width="200" height="250" fill="url(#bg${k})"/>
+    <ellipse cx="100" cy="203" rx="54" ry="4" fill="#3a2a20" opacity=".1"/>
+    <g transform="translate(0,6)">${shape}</g></svg>`;
 }
 
 export function productImage(product, index = 0, attrs = '') {

@@ -63,19 +63,20 @@ function productCard(p) {
   const sold = p.stock <= 0;
   const fav = wishlist.has(p.id);
   return `<article class="card${sold ? ' is-sold' : ''}">
-    <a class="card-img" href="#/p/${esc(p.id)}" aria-label="${esc(p.name)}">
-      ${productImage(p)}
-      ${sold ? '<span class="badge badge-dark">Sold out</span>'
-        : off ? `<span class="badge">-${off}%</span>`
-        : p.stock <= 3 ? '<span class="badge badge-light">Few left</span>' : ''}
-    </a>
-    <button class="wish${fav ? ' on' : ''}" data-wish="${esc(p.id)}" aria-label="${fav ? 'Remove from' : 'Add to'} wishlist" aria-pressed="${fav}">${fav ? icon.heartFill : icon.heart}</button>
+    <div class="card-media">
+      <a class="card-img" href="#/p/${esc(p.id)}" aria-label="${esc(p.name)}">
+        ${productImage(p)}
+        ${sold ? '<span class="badge badge-dark">Sold out</span>'
+          : off ? `<span class="badge">Sale</span>`
+          : p.stock <= 3 ? '<span class="badge badge-light">Few left</span>' : ''}
+      </a>
+      <button class="wish${fav ? ' on' : ''}" data-wish="${esc(p.id)}" aria-label="${fav ? 'Remove from' : 'Add to'} wishlist" aria-pressed="${fav}">${fav ? icon.heartFill : icon.heart}</button>
+      ${sold ? '' : `<button class="quick-add" data-add="${esc(p.id)}" aria-label="Add ${esc(p.name)} to bag">${icon.bag}</button>`}
+    </div>
     <div class="card-body">
       <span class="eyebrow">${esc(p.brand || p.category)}</span>
       <a class="card-name" href="#/p/${esc(p.id)}">${esc(p.name)}</a>
-      ${p.size ? `<span class="muted small">${esc(p.size)}</span>` : ''}
       <div class="price-row"><span class="price">${money(p.price)}</span>${off ? `<s>${money(p.compare_at_price)}</s>` : ''}</div>
-      <button class="btn btn-sm btn-outline btn-block" data-add="${esc(p.id)}" ${sold ? 'disabled' : ''}>${sold ? 'Sold out' : 'Add to bag'}</button>
     </div>
   </article>`;
 }
@@ -97,56 +98,60 @@ function qtyStepper(id, qty, max, attr = 'data-line') {
 // ================================================================= views
 function homeView() {
   setTitle('');
-  const featured = state.products.filter((p) => p.featured).slice(0, 10);
-  const fresh = state.products.slice(0, 8);
+  const featured = state.products.filter((p) => p.featured && p.stock > 0).slice(0, 8);
+  const fresh = state.products.slice(0, 4);
   const cats = categories();
+  const head = (eyebrow, title) => `<div class="section-head center"><span class="eyebrow">${eyebrow}</span><h2>${title}</h2></div>`;
   return `
   <section class="hero">
     <div class="hero-inner">
-      <img class="hero-logo" src="assets/logo.png" alt="" width="96" height="96">
-      <p class="eyebrow light">Welcome to</p>
-      <h1>${esc(S.name)}</h1>
-      <p class="hero-sub">${esc(S.tagline)}</p>
+      <img class="hero-logo" src="assets/logo.png" alt="" width="92" height="92">
+      <span class="eyebrow light">Maison de parfum · Accra</span>
+      <h1>Fendy's <em>Lux</em></h1>
+      <span class="rule"></span>
+      <p class="hero-sub">Arabian, designer &amp; niche perfumes<br>and luxury skin care</p>
       <div class="hero-actions">
-        <a class="btn btn-light" href="#/shop">Shop now</a>
-        <a class="btn btn-ghost-light" href="${waLink(`Hi ${S.name}, I'd like to make an enquiry.`)}" target="_blank" rel="noopener">${icon.whatsapp} Chat with us</a>
+        <a class="btn btn-light" href="#/shop">Discover the collection</a>
+        <a class="hero-link" href="${waLink(`Hi ${S.name}, I'd like to make an enquiry.`)}" target="_blank" rel="noopener">${icon.whatsapp} Speak with us</a>
       </div>
-      <p class="hero-meta">${icon.pin} ${esc(S.location)} · Nationwide delivery · Pickup</p>
     </div>
   </section>
 
   ${cats.length ? `<section class="section">
-    <div class="section-head"><h2>Shop by category</h2></div>
+    ${head('Explore', 'Shop by category')}
     <div class="cat-row">
       ${cats.map((c) => {
         const sample = state.products.find((p) => p.category === c.name && p.images?.length) || state.products.find((p) => p.category === c.name);
         return `<a class="cat-tile" href="#/shop?c=${encodeURIComponent(c.name)}">
           <span class="cat-img">${sample ? productImage(sample) : ''}</span>
-          <span class="cat-name">${esc(c.name)}</span><span class="muted small">${c.count} item${c.count === 1 ? '' : 's'}</span></a>`;
+          <span class="cat-name">${esc(c.name)}</span></a>`;
       }).join('')}
     </div></section>` : ''}
 
   ${featured.length ? `<section class="section">
-    <div class="section-head"><h2>Featured</h2><a href="#/shop" class="link">View all</a></div>
+    ${head('Curated for you', 'The Signature Edit')}
     <div class="scroller">${featured.map(productCard).join('')}</div>
+    <div class="section-foot"><a href="#/shop" class="link">View the collection</a></div>
   </section>` : ''}
 
   <section class="trust">
     <div>${icon.truck}<b>Nationwide delivery</b><span>Anywhere in Ghana</span></div>
     <div>${icon.pin}<b>Pickup</b><span>${esc(S.location)}</span></div>
-    <div>${icon.shield}<b>Secure payment</b><span>MoMo & card via Paystack</span></div>
-    <div>${icon.sparkle}<b>100% authentic</b><span>Arabian, designer & niche</span></div>
+    <div>${icon.lock}<b>Secure payment</b><span>Mobile Money &amp; card</span></div>
+    <div>${icon.sparkle}<b>Authentic</b><span>Guaranteed genuine</span></div>
   </section>
 
   <section class="section">
-    <div class="section-head"><h2>New arrivals</h2><a href="#/shop" class="link">View all</a></div>
+    ${head('Just arrived', 'New in')}
     ${grid(fresh)}
+    <div class="section-foot"><a href="#/shop" class="link">Shop all</a></div>
   </section>
 
   <section class="cta">
-    <h2>Not sure which scent to pick?</h2>
-    <p>Tell us what you like and we'll recommend the perfect perfume or skin care for you.</p>
-    <a class="btn btn-primary" href="${waLink(`Hi ${S.name}, can you help me choose a scent?`)}" target="_blank" rel="noopener">${icon.whatsapp} Ask on WhatsApp</a>
+    <span class="eyebrow light">Personal consultation</span>
+    <h2>Find your signature scent</h2>
+    <p>Tell us the notes you love and we will guide you to the perfect perfume or skin ritual.</p>
+    <a class="btn btn-ghost-light" href="${waLink(`Hi ${S.name}, can you help me choose a scent?`)}" target="_blank" rel="noopener">${icon.whatsapp} Chat on WhatsApp</a>
   </section>`;
 }
 
@@ -227,7 +232,7 @@ function productView(id) {
           ${imgs.map((_, i) => `<div class="gallery-slide">${productImage(p, i, i === 0 ? 'loading="eager" fetchpriority="high"' : '')}</div>`).join('')}
         </div>
         ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((_, i) => `<button class="thumb${i ? '' : ' on'}" data-slide="${i}" aria-label="Image ${i + 1}">${productImage(p, i)}</button>`).join('')}</div>` : ''}
-        ${off ? `<span class="badge badge-lg">-${off}%</span>` : ''}
+        ${off ? `<span class="badge badge-lg">Sale · ${off}% off</span>` : ''}
       </div>
       <div class="product-info">
         <span class="eyebrow">${esc([p.category, p.brand].filter(Boolean).join(' · '))}</span>
@@ -237,13 +242,13 @@ function productView(id) {
         <p class="stock ${sold ? 'out' : p.stock <= 3 ? 'low' : 'in'}">${sold ? 'Sold out' : p.stock <= 3 ? `Only ${p.stock} left` : 'In stock'}</p>
         ${sold ? '' : `<div class="buy-row">
           ${qtyStepper(p.id, 1, max, 'data-pqty')}
-          <button class="btn btn-primary grow" data-add-qty="${esc(p.id)}">${icon.bag} Add to bag</button>
+          <button class="btn btn-primary grow" data-add-qty="${esc(p.id)}">Add to bag</button>
         </div>
-        <button class="btn btn-dark btn-block" data-buy="${esc(p.id)}">Buy now</button>`}
-        <div class="row-actions">
-          <a class="btn btn-outline grow" href="${waLink(`Hi ${S.name}, I'm interested in ${p.name}${p.size ? ` (${p.size})` : ''} — ${link}`)}" target="_blank" rel="noopener">${icon.whatsapp} Ask on WhatsApp</a>
-          <button class="btn btn-outline icon-btn wish-lg${wishlist.has(p.id) ? ' on' : ''}" data-wish="${esc(p.id)}" aria-label="Wishlist">${wishlist.has(p.id) ? icon.heartFill : icon.heart}</button>
-          <button class="btn btn-outline icon-btn" data-share="${esc(p.id)}" aria-label="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+        <button class="btn btn-outline btn-block" data-buy="${esc(p.id)}">Buy it now</button>`}
+        <div class="row-actions product-actions">
+          <a class="text-action grow" href="${waLink(`Hi ${S.name}, I'm interested in ${p.name}${p.size ? ` (${p.size})` : ''} — ${link}`)}" target="_blank" rel="noopener">${icon.whatsapp} Ask about this item</a>
+          <button class="icon-btn wish-lg${wishlist.has(p.id) ? ' on' : ''}" data-wish="${esc(p.id)}" aria-label="Wishlist">${wishlist.has(p.id) ? icon.heartFill : icon.heart}</button>
+          <button class="icon-btn" data-share="${esc(p.id)}" aria-label="Share"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
         </div>
         ${p.description ? `<div class="desc"><h3>Description</h3>${paragraphs(p.description)}</div>` : ''}
         <ul class="perks">
@@ -573,6 +578,7 @@ function route() {
     default: html = homeView();
   }
   view.innerHTML = html;
+  document.body.dataset.route = r || 'home';
   $$('.tabbar a, .nav a').forEach((a) => {
     const target = a.getAttribute('href').slice(2).split('?')[0];
     a.classList.toggle('active', target === r || (r === 'p' && target === 'shop') || (r === 'checkout' && target === 'cart'));

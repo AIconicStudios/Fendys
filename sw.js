@@ -1,6 +1,6 @@
 // Fendy's Lux service worker: makes the site installable and load fast/offline.
 // Bump VERSION whenever you change the site files so customers get the update.
-const VERSION = 'fl-v1';
+const VERSION = 'fl-v2';
 const SHELL = [
   './',
   'index.html',
